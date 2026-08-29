@@ -16,11 +16,11 @@ const (
 // generateRandomElements generates random elements.
 func generateRandomElements(size int) []int {
 	if size <= 0 {
-		return []int{}
+		return nil
 	}
 	arr := make([]int, size)
 	for i := range arr {
-		arr[i] = rand.Intn(size)
+		arr[i] = rand.Int()
 	}
 	return arr
 }
@@ -39,15 +39,19 @@ func maxChunks(data []int) int {
 		return 0
 	}
 	var wg sync.WaitGroup
-	localMax := make([]int, CHUNKS)
-	chunkSize := (len(data) + CHUNKS - 1) / CHUNKS
-	for i := 0; i < CHUNKS; i++ {
-		wg.Add(1)
+	chunkCount := (len(data) + CHUNKS - 1) / CHUNKS
+	if chunkCount > CHUNKS {
+		chunkCount = CHUNKS
+	}
+	localMax := make([]int, chunkCount)
+	chunkSize := (len(data) + chunkCount - 1) / chunkCount
+	for i := 0; i < chunkCount; i++ {
 		start := i * chunkSize
 		end := start + chunkSize
 		if end > len(data) {
 			end = len(data)
 		}
+		wg.Add(1)
 		go func(idx int, start, end int) {
 			defer wg.Done()
 			localMax[idx] = maximum(data[start:end])
@@ -62,13 +66,13 @@ func main() {
 	data := generateRandomElements(SIZE)
 	fmt.Println("Ищем максимальное значение в один поток")
 	start := time.Now()
-	max := maximum(data)
+	maxValue := maximum(data)
 	elapsed := time.Since(start).Milliseconds()
-	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed)
+	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", maxValue, elapsed)
 
 	fmt.Printf("Ищем максимальное значение в %d потоков", CHUNKS)
 	start = time.Now()
-	max = maxChunks(data)
+	maxValue = maxChunks(data)
 	elapsed = time.Since(start).Milliseconds()
-	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed)
+	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", maxValue, elapsed)
 }
